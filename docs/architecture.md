@@ -1,6 +1,6 @@
 # Architecture technique
 
-**Mustapha Aarab — Master SDIA, ENSET Mohammedia / Casablanca, UH2C**  
+**Mustapha Aarab — Master SDIA, ENSET Mohammedia / Casablanca, UH2C**<br/>
 Examen Systèmes Distribués — Pr Mohamed YOUSSFI
 
 ```mermaid
@@ -11,17 +11,17 @@ flowchart TB
     GW -->|JWT + rôles| CS
     GW -->|JWT + rôles| IS
     GW -->|JWT + rôles| OS
-    GW -->|JWT + rôles| AN[Analytics :8084\nKafka Streams + REST + SSE]
+    GW -->|JWT + rôles| AN[Analytics :8084<br/>Kafka Streams + REST + SSE]
     subgraph CS[Customer-Service :8081]
-      CC[command\nAggregate + CommandGateway] --> CQ[query\nProjection + JPA + REST]
+      CC[command<br/>Aggregate + CommandGateway] --> CQ[query<br/>Projection + JPA + REST]
     end
     subgraph IS[Inventory-Service :8082]
-      IC[command\nCategory / Product aggregates] --> IQ[query\nCategory / Product projections]
+      IC[command<br/>Category / Product aggregates] --> IQ[query<br/>Category / Product projections]
     end
     subgraph OS[Order-Service :8083]
-      OC[command\nOrder aggregate + stock saga] --> OQ[query\nOrder projection + Kafka outbox]
+      OC[command<br/>Order aggregate + stock saga] --> OQ[query<br/>Order projection + Kafka outbox]
     end
-    CC <--> AX[Axon Server :8024 / :8124\nEvent store + command / event bus]
+    CC <--> AX[Axon Server :8024 / :8124<br/>Event store + command / event bus]
     IC <--> AX
     OC <--> AX
     AX --> CQ
@@ -30,9 +30,9 @@ flowchart TB
     CQ --> CDB[(MySQL customer_db)]
     IQ --> IDB[(MySQL inventory_db)]
     OQ --> ODB[(MySQL order_db)]
-    OQ -->|Outbox, retry, eventId| K[Kafka KRaft :9092\norders.created.v1]
+    OQ -->|Outbox, retry, eventId| K[Kafka KRaft :9092<br/>orders.created.v1]
     K --> AN
-    AN --> WIN[(State store\n5-second tumbling windows)]
+    AN --> WIN[(State store<br/>5-second tumbling windows)]
     CFG[Config Service :9999] --> REPO[config-repo / native]
     CFG -.-> CS
     CFG -.-> IS

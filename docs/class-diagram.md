@@ -160,3 +160,138 @@ La commande `RequestOrderActivation` produit `OrderActivationRequested`. La saga
 
 Aucune association JPA ne traverse un service. `customerId`, `categoryId` et `productId` sont des références explicites. Les agrégats ne sont pas des entités JPA : MySQL ne contient que les projections, les jetons de suivi Axon, les sagas et l'outbox.
 
+## Commandes et événements
+
+```mermaid
+classDiagram
+  direction LR
+  class CreateCustomer {
+    <<command>>
+  }
+  class UpdateCustomer {
+    <<command>>
+  }
+  class CustomerCreated {
+    <<event>>
+  }
+  class CustomerUpdated {
+    <<event>>
+  }
+  class CreateCategory {
+    <<command>>
+  }
+  class CategoryCreated {
+    <<event>>
+  }
+  class CreateProduct {
+    <<command>>
+  }
+  class RestockProduct {
+    <<command>>
+  }
+  class ChangeProductState {
+    <<command>>
+  }
+  class ReserveProduct {
+    <<command>>
+  }
+  class ReleaseProduct {
+    <<command>>
+  }
+  class ProductCreated {
+    <<event>>
+  }
+  class ProductRestocked {
+    <<event>>
+  }
+  class ProductStateChanged {
+    <<event>>
+  }
+  class StockReserved {
+    <<event>>
+  }
+  class StockReservationRejected {
+    <<event>>
+  }
+  class StockReleased {
+    <<event>>
+  }
+  class CreateOrder {
+    <<command>>
+  }
+  class RequestOrderActivation {
+    <<command>>
+  }
+  class ConfirmOrderActivation {
+    <<command>>
+  }
+  class RejectOrderActivation {
+    <<command>>
+  }
+  class ChangeOrderStatus {
+    <<command>>
+  }
+  class OrderCreated {
+    <<event>>
+  }
+  class OrderActivationRequested {
+    <<event>>
+  }
+  class OrderActivated {
+    <<event>>
+  }
+  class OrderActivationFailed {
+    <<event>>
+  }
+  class OrderStatusChanged {
+    <<event>>
+  }
+  class OrderAbandoned {
+    <<event>>
+  }
+  CreateCustomer --> CustomerAggregate : traite
+  UpdateCustomer --> CustomerAggregate : traite
+  CustomerAggregate --> CustomerCreated : émet
+  CustomerAggregate --> CustomerUpdated : émet
+  CustomerCreated --> CustomerView : projette
+  CustomerUpdated --> CustomerView : projette
+  CreateCategory --> CategoryAggregate
+  CategoryAggregate --> CategoryCreated
+  CategoryCreated --> CategoryView
+  CreateProduct --> ProductAggregate
+  RestockProduct --> ProductAggregate
+  ChangeProductState --> ProductAggregate
+  ReserveProduct --> ProductAggregate
+  ReleaseProduct --> ProductAggregate
+  ProductAggregate --> ProductCreated
+  ProductAggregate --> ProductRestocked
+  ProductAggregate --> ProductStateChanged
+  ProductAggregate --> StockReserved
+  ProductAggregate --> StockReservationRejected
+  ProductAggregate --> StockReleased
+  ProductCreated --> ProductView
+  StockReserved --> ProductView
+  StockReleased --> ProductView
+  CreateOrder --> OrderAggregate
+  RequestOrderActivation --> OrderAggregate
+  ConfirmOrderActivation --> OrderAggregate
+  RejectOrderActivation --> OrderAggregate
+  ChangeOrderStatus --> OrderAggregate
+  OrderAggregate --> OrderCreated
+  OrderAggregate --> OrderActivationRequested
+  OrderAggregate --> OrderActivated
+  OrderAggregate --> OrderActivationFailed
+  OrderAggregate --> OrderStatusChanged
+  OrderAggregate --> OrderAbandoned
+  OrderActivationRequested --> OrderStockSaga
+  StockReserved --> OrderStockSaga
+  StockReservationRejected --> OrderStockSaga
+  OrderAbandoned --> OrderStockSaga
+  OrderStockSaga --> ReserveProduct
+  OrderStockSaga --> ReleaseProduct
+  OrderStockSaga --> ConfirmOrderActivation
+  OrderStockSaga --> RejectOrderActivation
+  OrderCreated --> OrderView
+  OrderActivated --> OrderView
+  OrderStatusChanged --> OrderView
+```

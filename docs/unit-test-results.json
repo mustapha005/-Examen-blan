@@ -1,0 +1,90 @@
+{
+  "collectedAtUtc": "2026-11-30T20:18:16.480888+00:00",
+  "command": "mvn -q verify",
+  "tests": 27,
+  "failures": 0,
+  "errors": 0,
+  "suites": [
+    {
+      "suite": "com.sdia.analytics.OrderTopologyTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        "admitsOutOfOrderDeliveryInsideGrace",
+        "usesFiveSecondWindowsAndDeduplicatesOutboxRetries"
+      ]
+    },
+    {
+      "suite": "com.sdia.common.ApiSecurityTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        "rejectsMissingAudienceWithValidationError",
+        "rejectsWrongAudience",
+        "rejectsExpiredToken",
+        "rejectsWrongIssuer",
+        "acceptsCorrectSignatureIssuerAndAudience",
+        "rejectsInvalidSignature"
+      ]
+    },
+    {
+      "suite": "com.sdia.customer.command.CustomerAggregateTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        "rejectsInvalidEmailAtCommandBoundary",
+        "createsCustomer",
+        "createsThenReplaysBeforeUpdate"
+      ]
+    },
+    {
+      "suite": "com.sdia.inventory.command.ProductAggregateTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        "validatesStateAgainstStock",
+        "releaseIsIdempotent",
+        "compensatesExactlyTheReservedQuantity",
+        "reservesOnlyOnce",
+        "rejectsInsufficientStockAsBusinessEvent",
+        "preventsOversellingAcrossDifferentOrders"
+      ]
+    },
+    {
+      "suite": "com.sdia.order.command.OrderAggregateTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        "abandonmentCarriesReservationForCompensation",
+        "activationWaitsForStockConfirmation",
+        "rejectsForgedPriceTotal",
+        "pendingActivationCannotBeAbandoned",
+        "failedActivationCanBeRetriedWithNewId",
+        "ignoresStaleConfirmation",
+        "cannotSkipPreparation"
+      ]
+    },
+    {
+      "suite": "com.sdia.order.command.OrderStockSagaTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        "confirmsAfterEveryProductHasReserved",
+        "waitsForLateSuccessThenCompensatesAfterRejection",
+        "abandonRestoresStock"
+      ]
+    }
+  ]
+}

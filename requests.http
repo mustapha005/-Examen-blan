@@ -1,0 +1,144 @@
+# VS Code REST Client / JetBrains HTTP Client. Execute requests in order.
+# Writes return 202; repeat the following GET until its projection is visible.
+@base = http://localhost:8888
+@token = {{adminLogin.response.body.$.access_token}}
+@customer = {{createCustomer.response.body.$.id}}
+@category = {{createCategory.response.body.$.id}}
+@product = {{createProduct.response.body.$.id}}
+@order = {{createOrder.response.body.$.id}}
+
+### Dev CLI token (browser uses authorization code + PKCE)
+# @name adminLogin
+POST http://localhost:8080/realms/sdia/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password&client_id=sdia-dev-cli&username=admin&password=admin
+
+### Create customer
+# @name createCustomer
+POST {{base}}/api/customers
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"name":"Mustapha Aarab","address":"Mohammedia","email":"mustapha@sdia.local","phone":"0600000000"}
+
+### Customer projection
+GET {{base}}/api/customers/{{customer}}
+Authorization: Bearer {{token}}
+
+### Update customer
+PUT {{base}}/api/customers/{{customer}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"name":"Mustapha Aarab","address":"Casablanca","email":"mustapha@sdia.local","phone":"0611111111"}
+
+### Create category
+# @name createCategory
+POST {{base}}/api/categories
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"name":"Informatique","description":"Périphériques et accessoires"}
+
+### Wait for category projection
+GET {{base}}/api/categories/{{category}}
+Authorization: Bearer {{token}}
+
+### Create product
+# @name createProduct
+POST {{base}}/api/products
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"name":"Clavier mécanique","price":350.00,"stockQuantity":10,"categoryId":"{{category}}"}
+
+### Product projection
+GET {{base}}/api/products/{{product}}
+Authorization: Bearer {{token}}
+
+### Restock
+POST {{base}}/api/products/{{product}}/restock
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"quantity":5}
+
+### Change product state
+PUT {{base}}/api/products/{{product}}/state
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"state":"AVAILABLE"}
+
+### Create order (use a future delivery date)
+# @name createOrder
+POST {{base}}/api/orders
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"customerId":"{{customer}}","deliveryDate":"2030-01-01","deliveryAddress":"Casablanca","lines":[{"productId":"{{product}}","quantity":2,"discount":0.10}]}
+
+### Order projection — total 630.00 MAD
+GET {{base}}/api/orders/{{order}}
+Authorization: Bearer {{token}}
+
+### Activate — stock reservation is asynchronous
+POST {{base}}/api/orders/{{order}}/activate
+Authorization: Bearer {{token}}
+
+### Prepare (wait for ACTIVATED)
+PUT {{base}}/api/orders/{{order}}/status
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"status":"IN_PREPARATION"}
+
+### Ship (wait for IN_PREPARATION)
+PUT {{base}}/api/orders/{{order}}/status
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"status":"SHIPPED"}
+
+### Deliver (wait for SHIPPED)
+PUT {{base}}/api/orders/{{order}}/status
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"status":"DELIVERED"}
+
+### Analytics windows
+GET {{base}}/api/analytics/windows?limit=60
+Authorization: Bearer {{token}}
+
+### Streams state
+GET {{base}}/api/analytics/status
+Authorization: Bearer {{token}}
+
+### SSE (keeps the request open)
+GET {{base}}/api/analytics/stream
+Authorization: Bearer {{token}}
+Accept: text/event-stream
+
+### CLIENT token
+# @name clientLogin
+POST http://localhost:8080/realms/sdia/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password&client_id=sdia-dev-cli&username=client&password=client
+
+### CLIENT profile; POST once, PUT /api/customers/{id} to update
+POST {{base}}/api/customers/me
+Authorization: Bearer {{clientLogin.response.body.$.access_token}}
+Content-Type: application/json
+
+{"name":"Client SDIA","address":"Casablanca","email":"client@sdia.local","phone":"0622222222"}
+
+### CLIENT own profile
+GET {{base}}/api/customers/me
+Authorization: Bearer {{clientLogin.response.body.$.access_token}}
+
+### CLIENT own orders only
+GET {{base}}/api/orders
+Authorization: Bearer {{clientLogin.response.body.$.access_token}}

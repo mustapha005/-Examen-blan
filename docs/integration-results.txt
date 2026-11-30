@@ -1,0 +1,8 @@
+PASS security/docs: wrong audience and tampered signature rejected; all 7 OpenAPI endpoints work
+PASS customers: create, projection, update, own profile, privacy, anonymous 401
+PASS inventory: category/product creation, filtering, state changes, CLIENT 403
+PASS orders: price snapshot, discount total, activation, decrement, lifecycle, privacy
+PASS saga: partial refusal, compensation, retry, abandon restores all reservations
+PASS CLIENT: own order creation/activation/abandon, fulfillment denied, filtered queries
+PASS analytics: real Kafka totals, 5-second windows, SSE, access control
+ALL INTEGRATION CHECKS PASSED
