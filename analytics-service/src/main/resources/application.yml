@@ -1,0 +1,42 @@
+server:
+  port: 8084
+spring:
+  application:
+    name: analytics-service
+  config:
+    import: optional:configserver:${CONFIG_SERVER_URL:http://localhost:9999}
+  kafka:
+    bootstrap-servers: ${KAFKA_SERVERS:localhost:9092}
+    streams:
+      application-id: sdia-order-analytics-v1
+      state-dir: ${KAFKA_STATE_DIR:./.local/kafka-streams}
+      properties:
+        processing.guarantee: exactly_once_v2
+        replication.factor: 1
+        num.stream.threads: 1
+        cache.max.bytes.buffering: 0
+        commit.interval.ms: 1000
+        rocksdb.config.setter: com.sdia.analytics.RocksDbTuning
+        consumer.auto.offset.reset: earliest
+security:
+  issuer: ${JWT_ISSUER:http://localhost:8080/realms/sdia}
+  jwk-uri: ${JWT_JWK_URI:http://localhost:8080/realms/sdia/protocol/openid-connect/certs}
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+  instance:
+    prefer-ip-address: true
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      group:
+        readiness:
+          include: readinessState,streams
+      probes:
+        enabled: true
+
