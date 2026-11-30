@@ -1,0 +1,64 @@
+server:
+  port: 8083
+spring:
+  application:
+    name: order-service
+  config:
+    import: optional:configserver:${CONFIG_SERVER_URL:http://localhost:9999}
+  kafka:
+    bootstrap-servers: ${KAFKA_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      properties:
+        enable.idempotence: true
+        max.block.ms: 10000
+        delivery.timeout.ms: 15000
+        request.timeout.ms: 10000
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/order_db?createDatabaseIfNotExist=false&serverTimezone=UTC}
+    username: ${DB_USER:orders}
+    password: ${DB_PASSWORD:orders-dev}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate.jdbc.time_zone: UTC
+axon:
+  axonserver:
+    servers: ${AXON_SERVERS:localhost:8124}
+  serializer:
+    general: jackson
+    events: jackson
+    messages: jackson
+  eventhandling:
+    processors:
+      order-projection:
+        mode: tracking
+      order-stock-saga:
+        mode: tracking
+security:
+  issuer: ${JWT_ISSUER:http://localhost:8080/realms/sdia}
+  jwk-uri: ${JWT_JWK_URI:http://localhost:8080/realms/sdia/protocol/openid-connect/certs}
+eureka:
+  client:
+    enabled: ${EUREKA_ENABLED:true}
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+  instance:
+    prefer-ip-address: true
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+services:
+  customer-url: ${CUSTOMER_URL:http://localhost:8081}
+  inventory-url: ${INVENTORY_URL:http://localhost:8082}
+
