@@ -31,9 +31,9 @@ def http(method, url, token=None, data=None, form=False, expected=(200,)):
         raise AssertionError(f"{method} {url}: expected {expected}, got {status}: {raw[:700]}")
     return json.loads(raw) if raw and raw[0] in "[{" else raw
 
-def token(user):
+def token(user, client_id="sdia-dev-cli"):
     return http("POST","http://localhost:8080/realms/sdia/protocol/openid-connect/token",data={
-        "grant_type":"password","client_id":"sdia-dev-cli","username":user,"password":user},form=True)["access_token"]
+        "grant_type":"password","client_id":client_id,"username":user,"password":user},form=True)["access_token"]
 
 def wait(read, predicate=lambda v: bool(v), seconds=45):
     deadline = time.monotonic()+seconds
@@ -59,6 +59,15 @@ admin, client = token("admin"), token("client")
 base = args.gateway if args.stage == "all" else ("http://localhost:8081" if args.stage == "customer" else "http://localhost:8082")
 def api(method,path,data=None,who=admin,expected=(200,)):
     return http(method,base+path,who,data,expected=expected)
+if args.stage == "all":
+    wrong_audience = token("admin", "admin-cli")
+    api("GET", "/api/products", who=wrong_audience, expected=(401,))
+    parts = admin.split(".")
+    parts[2] = ("A" if parts[2][0] != "A" else "B") + parts[2][1:]
+    api("GET", "/api/products", who=".".join(parts), expected=(401,))
+    for port in (8081,8082,8083,8084,8761,9999,8888):
+        assert http("GET", f"http://localhost:{port}/v3/api-docs")["openapi"].startswith("3.")
+    print("PASS security/docs: wrong audience and tampered signature rejected; all 7 OpenAPI endpoints work")
 def created(path,data,who=admin):
     receipt=api("POST",path,data,who,(202,))
     return wait(lambda:api("GET",path+"/"+receipt["id"],who=who))

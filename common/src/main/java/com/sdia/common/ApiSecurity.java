@@ -28,7 +28,7 @@ public class ApiSecurity {
             @Value("${security.jwk-uri:http://localhost:8080/realms/sdia/protocol/openid-connect/certs}") String jwks) {
         NimbusJwtDecoder decoder = NimbusJwtDecoder.withJwkSetUri(jwks).build();
         decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(JwtValidators.createDefaultWithIssuer(issuer),
-                jwt -> jwt.getAudience().contains("sdia-api") ? OAuth2TokenValidatorResult.success()
+                jwt -> jwt.getAudience() != null && jwt.getAudience().contains("sdia-api") ? OAuth2TokenValidatorResult.success()
                         : OAuth2TokenValidatorResult.failure(new OAuth2Error("invalid_token", "Missing sdia-api audience", null))));
         return decoder;
     }

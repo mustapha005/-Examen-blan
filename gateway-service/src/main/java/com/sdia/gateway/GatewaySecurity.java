@@ -20,7 +20,7 @@ public class GatewaySecurity {
     ReactiveJwtDecoder decoder(@Value("${security.issuer}") String issuer, @Value("${security.jwk-uri}") String jwks) {
         NimbusReactiveJwtDecoder decoder = NimbusReactiveJwtDecoder.withJwkSetUri(jwks).build();
         decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(JwtValidators.createDefaultWithIssuer(issuer),
-                jwt -> jwt.getAudience().contains("sdia-api") ? OAuth2TokenValidatorResult.success()
+                jwt -> jwt.getAudience() != null && jwt.getAudience().contains("sdia-api") ? OAuth2TokenValidatorResult.success()
                         : OAuth2TokenValidatorResult.failure(new OAuth2Error("invalid_token","Missing sdia-api audience",null))));
         return decoder;
     }
