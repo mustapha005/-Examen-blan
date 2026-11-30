@@ -895,7 +895,7 @@ Les paramètres et schémas exacts sont exposés dans OpenAPI ; requests.http fo
 | order-service/ | Saga de stock et outbox transactionnelle |
 | analytics-service/ | Topologie Kafka Streams, magasins, REST et SSE |
 | docs/ | Schémas, rapport, captures et relevés de validation |
-| scripts/ | Smoke test, collecte JUnit et checkpoints Git |
+| scripts/ | Smoke test d’intégration et collecte des résultats JUnit |
 
 
 ## Annexe C — Sources et traçabilité

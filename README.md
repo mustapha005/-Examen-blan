@@ -5,8 +5,6 @@ Pr **Mohamed YOUSSFI** · 30 novembre 2026
 
 Micro-services Java 17 / Spring Boot 3, CQRS et Event Sourcing avec Axon, MySQL, Kafka Streams, Keycloak et React.
 
-La construction et les reprises sont suivies dans [HANDOFF.md](HANDOFF.md).
-
 Le rapport complet en français est disponible en [PDF](docs/rapport-complet.pdf), en [Word modifiable](docs/rapport-complet.docx) et en [Markdown](docs/rapport.md). Il comprend 16 captures réelles, 5 schémas, les 11 parties du sujet et les preuves de validation.
 
 ## Démarrage rapide — 10 lignes
@@ -84,7 +82,6 @@ Développement hors conteneurs : `docker compose up -d mysql axonserver kafka ke
 - `infra/`, `keycloak/`, `config-repo/` : infrastructure.
 - `docs/` : [architecture](docs/architecture.md), [classes](docs/class-diagram.md), [rapport](docs/rapport.md).
 - [requests.http](requests.http) : requêtes exécutables et variables de réponses.
-- [HANDOFF.md](HANDOFF.md) : reprise, décisions, validations et push.
 
 ## Choix et limites
 
@@ -96,6 +93,6 @@ Le tableau affiche cinq minutes par défaut et une heure au maximum. Le magasin 
 
 Le navigateur utilise le code d'autorisation avec **PKCE S256**. Le client `sdia-dev-cli` autorise le password grant pour les tests locaux uniquement. Les API vérifient signature, expiration, issuer et audience `sdia-api`. ADMIN gère le catalogue et l'exécution ; CLIENT accède à son profil et à ses commandes.
 
-## Reprise et Git
+## Dépôt
 
-Branche main : [mustapha005/-Examen-blan](https://github.com/mustapha005/-Examen-blan). Lire HANDOFF avant de reprendre. `scripts/checkpoint.py` actualise le suivi, contrôle le délai depuis le dernier push et pousse chaque étape terminée, sans force-push.
+Branche main : [mustapha005/-Examen-blan](https://github.com/mustapha005/-Examen-blan).
