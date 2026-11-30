@@ -1,0 +1,78 @@
+{
+  "checkedAtUtc": "2026-11-30T20:25:26.994393+00:00",
+  "count": 12,
+  "services": [
+    {
+      "service": "analytics-service",
+      "state": "running",
+      "health": "healthy",
+      "image": "sdia-exam-analytics-service"
+    },
+    {
+      "service": "axonserver",
+      "state": "running",
+      "health": "healthy",
+      "image": "axoniq/axonserver:2024.1.4"
+    },
+    {
+      "service": "config-service",
+      "state": "running",
+      "health": "healthy",
+      "image": "sdia-exam-config-service"
+    },
+    {
+      "service": "customer-service",
+      "state": "running",
+      "health": "healthy",
+      "image": "sdia-exam-customer-service"
+    },
+    {
+      "service": "discovery-service",
+      "state": "running",
+      "health": "healthy",
+      "image": "sdia-exam-discovery-service"
+    },
+    {
+      "service": "frontend",
+      "state": "running",
+      "health": "healthy",
+      "image": "sdia-exam-frontend"
+    },
+    {
+      "service": "gateway-service",
+      "state": "running",
+      "health": "healthy",
+      "image": "sdia-exam-gateway-service"
+    },
+    {
+      "service": "inventory-service",
+      "state": "running",
+      "health": "healthy",
+      "image": "sdia-exam-inventory-service"
+    },
+    {
+      "service": "kafka",
+      "state": "running",
+      "health": "healthy",
+      "image": "apache/kafka:3.9.1"
+    },
+    {
+      "service": "keycloak",
+      "state": "running",
+      "health": "healthy",
+      "image": "quay.io/keycloak/keycloak:26.0.7"
+    },
+    {
+      "service": "mysql",
+      "state": "running",
+      "health": "healthy",
+      "image": "mysql:8.4.3"
+    },
+    {
+      "service": "order-service",
+      "state": "running",
+      "health": "healthy",
+      "image": "sdia-exam-order-service"
+    }
+  ]
+}

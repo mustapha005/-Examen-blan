@@ -1,7 +1,17 @@
 name: sdia-exam
+x-java-env: &java-env
+  JAVA_TOOL_OPTIONS: -Xms64m -Xmx256m -XX:ActiveProcessorCount=2
+  CONFIG_SERVER_URL: http://config-service:9999
+  EUREKA_URL: http://discovery-service:8761/eureka/
+  AXON_SERVERS: axonserver:8124
+  KAFKA_SERVERS: kafka:29092
+  JWT_ISSUER: http://localhost:8080/realms/sdia
+  JWT_JWK_URI: http://keycloak:8080/realms/sdia/protocol/openid-connect/certs
 services:
   mysql:
     image: mysql:8.4.3
+    command: ["--innodb-buffer-pool-size=128M", "--performance-schema=OFF", "--max-connections=100"]
+    mem_limit: 640m
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-sdia-root-dev}
     ports: ["127.0.0.1:3306:3306"]
@@ -17,7 +27,9 @@ services:
     networks: [sdia]
   axonserver:
     image: axoniq/axonserver:2024.1.4
+    mem_limit: 768m
     environment:
+      JAVA_TOOL_OPTIONS: -Xms64m -Xmx384m -XX:ActiveProcessorCount=2
       AXONIQ_AXONSERVER_STANDALONE: "true"
       AXONIQ_AXONSERVER_HOSTNAME: axonserver
     ports: ["127.0.0.1:8024:8024", "127.0.0.1:8124:8124"]
@@ -33,7 +45,9 @@ services:
     networks: [sdia]
   kafka:
     image: apache/kafka:3.9.1
+    mem_limit: 768m
     environment:
+      KAFKA_HEAP_OPTS: -Xms128m -Xmx384m
       KAFKA_NODE_ID: 1
       KAFKA_PROCESS_ROLES: broker,controller
       KAFKA_LISTENERS: INTERNAL://:29092,EXTERNAL://:9092,CONTROLLER://:9093
@@ -59,8 +73,10 @@ services:
     networks: [sdia]
   keycloak:
     image: quay.io/keycloak/keycloak:26.0.7
+    mem_limit: 768m
     command: ["start-dev", "--import-realm"]
     environment:
+      JAVA_OPTS_KC_HEAP: -Xms128m -Xmx384m
       KC_BOOTSTRAP_ADMIN_USERNAME: admin
       KC_BOOTSTRAP_ADMIN_PASSWORD: admin
       KC_DB: mysql
@@ -81,8 +97,106 @@ services:
       test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/localhost/9000; printf 'GET /health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3; read -r line <&3; [[ $$line == *200* ]]"]
       interval: 10s
       timeout: 5s
-      retries: 30
-      start_period: 45s
+      retries: 60
+      start_period: 120s
+    networks: [sdia]
+  config-service:
+    build: {context: ., dockerfile: config-service/Dockerfile}
+    mem_limit: 512m
+    environment:
+      JAVA_TOOL_OPTIONS: -Xms64m -Xmx256m -XX:ActiveProcessorCount=2
+      CONFIG_REPO: file:/app/config-repo
+    ports: ["127.0.0.1:9999:9999"]
+    networks: [sdia]
+  discovery-service:
+    build: {context: ., dockerfile: discovery-service/Dockerfile}
+    mem_limit: 512m
+    environment:
+      JAVA_TOOL_OPTIONS: -Xms64m -Xmx256m -XX:ActiveProcessorCount=2
+    ports: ["127.0.0.1:8761:8761"]
+    networks: [sdia]
+  customer-service:
+    build: {context: ., dockerfile: customer-service/Dockerfile}
+    mem_limit: 640m
+    environment:
+      <<: *java-env
+      DB_URL: jdbc:mysql://mysql:3306/customer_db?serverTimezone=UTC
+      DB_USER: customer
+      DB_PASSWORD: customer-dev
+    depends_on: &business-dependencies
+      config-service: {condition: service_healthy}
+      discovery-service: {condition: service_healthy}
+      mysql: {condition: service_healthy}
+      axonserver: {condition: service_healthy}
+      keycloak: {condition: service_healthy}
+    ports: ["127.0.0.1:8081:8081"]
+    networks: [sdia]
+  inventory-service:
+    build: {context: ., dockerfile: inventory-service/Dockerfile}
+    mem_limit: 640m
+    environment:
+      <<: *java-env
+      DB_URL: jdbc:mysql://mysql:3306/inventory_db?serverTimezone=UTC
+      DB_USER: inventory
+      DB_PASSWORD: inventory-dev
+    depends_on: *business-dependencies
+    ports: ["127.0.0.1:8082:8082"]
+    networks: [sdia]
+  order-service:
+    build: {context: ., dockerfile: order-service/Dockerfile}
+    mem_limit: 640m
+    environment:
+      <<: *java-env
+      DB_URL: jdbc:mysql://mysql:3306/order_db?serverTimezone=UTC
+      DB_USER: orders
+      DB_PASSWORD: orders-dev
+      CUSTOMER_URL: http://customer-service:8081
+      INVENTORY_URL: http://inventory-service:8082
+    depends_on:
+      <<: *business-dependencies
+      customer-service: {condition: service_healthy}
+      inventory-service: {condition: service_healthy}
+      kafka: {condition: service_healthy}
+    ports: ["127.0.0.1:8083:8083"]
+    networks: [sdia]
+  analytics-service:
+    build: {context: ., dockerfile: analytics-service/Dockerfile}
+    mem_limit: 768m
+    environment:
+      <<: *java-env
+      JAVA_TOOL_OPTIONS: -Xms64m -Xmx320m -XX:ActiveProcessorCount=2
+      KAFKA_STATE_DIR: /app/.local/kafka-streams
+    volumes: [analytics-state:/app/.local/kafka-streams]
+    depends_on:
+      config-service: {condition: service_healthy}
+      discovery-service: {condition: service_healthy}
+      kafka: {condition: service_healthy}
+      keycloak: {condition: service_healthy}
+    ports: ["127.0.0.1:8084:8084"]
+    networks: [sdia]
+  gateway-service:
+    build: {context: ., dockerfile: gateway-service/Dockerfile}
+    mem_limit: 512m
+    environment: *java-env
+    depends_on:
+      config-service: {condition: service_healthy}
+      discovery-service: {condition: service_healthy}
+      keycloak: {condition: service_healthy}
+      customer-service: {condition: service_healthy}
+      inventory-service: {condition: service_healthy}
+      order-service: {condition: service_healthy}
+      analytics-service: {condition: service_healthy}
+    ports: ["127.0.0.1:8888:8888"]
+    networks: [sdia]
+  frontend:
+    build: {context: ., dockerfile: frontend/Dockerfile}
+    mem_limit: 128m
+    environment:
+      API_PUBLIC_URL: http://localhost:8888
+      KEYCLOAK_PUBLIC_URL: http://localhost:8080
+    depends_on:
+      gateway-service: {condition: service_healthy}
+    ports: ["127.0.0.1:5173:80"]
     networks: [sdia]
 networks:
   sdia:
@@ -92,4 +206,4 @@ volumes:
   axon-events:
   kafka-data:
   keycloak-data:
-
+  analytics-state:

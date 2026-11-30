@@ -1,0 +1,15 @@
+.git
+**/target
+**/node_modules
+**/dist
+**/.local
+.env
+.env.*
+work
+**/*.log
+**/*.tsbuildinfo
+HANDOFF.md
+AGENTS.md
+CLAUDE.md
+docs
+README.md
