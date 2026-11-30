@@ -7,6 +7,8 @@ Micro-services Java 17 / Spring Boot 3, CQRS et Event Sourcing avec Axon, MySQL,
 
 La construction et les reprises sont suivies dans [HANDOFF.md](HANDOFF.md).
 
+Le rapport complet en français est disponible en [PDF](docs/rapport-complet.pdf), en [Word modifiable](docs/rapport-complet.docx) et en [Markdown](docs/rapport.md). Il comprend 16 captures réelles, 5 schémas, les 11 parties du sujet et les preuves de validation.
+
 ## Démarrage rapide — 10 lignes
 
 Prévoir environ 8 Go de mémoire pour Docker Desktop et 20 Go de disque libre pour les images, dépendances et caches de build. Le premier build télécharge les dépendances.

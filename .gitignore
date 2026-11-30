@@ -16,3 +16,6 @@ coverage/
 playwright-report/
 test-results/
 **/*.tsbuildinfo
+
+# Microsoft Word owner/lock files
+~$*

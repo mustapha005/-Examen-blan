@@ -1,0 +1,110 @@
+{
+  "checkedAtUtc": "2026-11-30T21:00:16.378615+00:00",
+  "description": "Données fictives du scénario illustré, lues sur les API réelles après les actions dans le navigateur.",
+  "customer": {
+    "id": "9f2bd18e-d32e-4fb8-a538-489c89eb9f6c",
+    "name": "Atlas Tech",
+    "address": "Maarif, Casablanca",
+    "email": "contact@atlas-tech.example",
+    "phone": "0600000000",
+    "ownerSubject": null
+  },
+  "initialStock": {
+    "Clavier mécanique K8": 12,
+    "Écran IPS 24 pouces": 2,
+    "Souris sans fil M2": 20
+  },
+  "products": {
+    "keyboard": {
+      "id": "01e00c73-3556-412c-a9d9-2cfc9fc33a7c",
+      "name": "Clavier mécanique K8",
+      "price": 449.0,
+      "stockQuantity": 10,
+      "state": "AVAILABLE",
+      "categoryId": "062c7350-31a2-4ceb-a863-f1606025b960"
+    },
+    "monitor": {
+      "id": "10194312-f133-4b79-adc1-d4674d1205c7",
+      "name": "Écran IPS 24 pouces",
+      "price": 1899.0,
+      "stockQuantity": 2,
+      "state": "AVAILABLE",
+      "categoryId": "062c7350-31a2-4ceb-a863-f1606025b960"
+    },
+    "mouse": {
+      "id": "c4cbca21-48d4-49a2-96db-9bdbf5ea43f5",
+      "name": "Souris sans fil M2",
+      "price": 199.0,
+      "stockQuantity": 19,
+      "state": "AVAILABLE",
+      "categoryId": "062c7350-31a2-4ceb-a863-f1606025b960"
+    }
+  },
+  "deliveredOrder": {
+    "id": "751cc07e-cc83-4076-8cad-164012d7ce5c",
+    "customerId": "9f2bd18e-d32e-4fb8-a538-489c89eb9f6c",
+    "orderDate": "2026-11-30T20:39:32.739421Z",
+    "deliveryDate": "2026-12-03",
+    "deliveryAddress": "Maarif, Casablanca",
+    "status": "DELIVERED",
+    "activationPending": false,
+    "activationFailure": null,
+    "total": 1007.2,
+    "lines": [
+      {
+        "id": "4e024f1a-5c77-4e21-b853-378bafb9b314",
+        "productId": "01e00c73-3556-412c-a9d9-2cfc9fc33a7c",
+        "productName": "Clavier mécanique K8",
+        "quantity": 2,
+        "unitPrice": 449.0,
+        "discount": 0.1,
+        "lineTotal": 808.2
+      },
+      {
+        "id": "46841d2d-9fc1-4c1a-a79c-48c564808838",
+        "productId": "c4cbca21-48d4-49a2-96db-9bdbf5ea43f5",
+        "productName": "Souris sans fil M2",
+        "quantity": 1,
+        "unitPrice": 199.0,
+        "discount": 0.0,
+        "lineTotal": 199.0
+      }
+    ]
+  },
+  "refusedOrder": {
+    "id": "34be6d75-c725-4dbf-aeab-011ab10ac607",
+    "customerId": "9f2bd18e-d32e-4fb8-a538-489c89eb9f6c",
+    "orderDate": "2026-11-30T20:39:36.924129Z",
+    "deliveryDate": "2026-12-03",
+    "deliveryAddress": "Maarif, Casablanca",
+    "status": "CREATED",
+    "activationPending": false,
+    "activationFailure": "Product unavailable or insufficient stock",
+    "total": 6146.0,
+    "lines": [
+      {
+        "id": "48eb4237-771c-42cb-972c-8f3f51d9fc13",
+        "productId": "01e00c73-3556-412c-a9d9-2cfc9fc33a7c",
+        "productName": "Clavier mécanique K8",
+        "quantity": 1,
+        "unitPrice": 449.0,
+        "discount": 0.0,
+        "lineTotal": 449.0
+      },
+      {
+        "id": "dede5c1b-65ce-4732-a6eb-edb5b43a8cde",
+        "productId": "10194312-f133-4b79-adc1-d4674d1205c7",
+        "productName": "Écran IPS 24 pouces",
+        "quantity": 3,
+        "unitPrice": 1899.0,
+        "discount": 0.0,
+        "lineTotal": 5697.0
+      }
+    ]
+  },
+  "analyticsStatus": {
+    "windowMillis": 5000,
+    "graceMillis": 86400000,
+    "state": "RUNNING"
+  }
+}

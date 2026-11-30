@@ -48,7 +48,19 @@ Application de production servie par le conteneur frontend, connectée aux API r
 6. Vue de bureau et largeur mobile **390 px** : navigation fonctionnelle et absence de débordement horizontal de la page. Les grands tableaux disposent de leur propre défilement.
 7. Retour à la largeur normale et au tableau de bord.
 
-Les captures d'inspection ont été affichées dans la conversation. Le rapport conserve les emplacements de captures demandés pour le dossier de remise.
+Les captures réelles sont conservées dans [captures/](captures/) et intégrées au [rapport PDF](rapport-complet.pdf) et à la [version Word](rapport-complet.docx). Les emplacements de captures ont été remplacés par les images effectivement enregistrées.
+
+## Scénario illustré du rapport
+
+Une nouvelle démonstration a été réalisée avec des données fictives, sans remplacer les résultats des tests précédents :
+
+- Atlas Tech ; catégorie « Équipements informatiques » ; 12 claviers K8 à 449 MAD, 2 écrans IPS à 1 899 MAD et 20 souris M2 à 199 MAD.
+- Commande `751cc07e-cc83-4076-8cad-164012d7ce5c` : deux claviers avec remise de 10 % et une souris, total **1 007,20 MAD**. Activation, préparation, expédition et livraison ont été réalisées dans l'interface.
+- Stock après activation : **10 claviers, 2 écrans, 19 souris**.
+- Commande `34be6d75-c725-4dbf-aeab-011ab10ac607` : un clavier et trois écrans, total **6 146,00 MAD**. L'activation a été refusée et la réservation du clavier compensée ; la commande reste CREATED et le stock reste 10 / 2 / 19.
+- Une création supplémentaire de **449,00 MAD** a produit dans le navigateur une fenêtre analytique de **1 commande / 449,00 MAD**.
+
+Les états finaux ont été relus sur les API et conservés dans [report-scenario.json](report-scenario.json). Les 16 captures portent sur les écrans de bureau ; le test responsive à 390 px reste celui de la validation initiale décrite ci-dessus.
 
 ## Défauts trouvés et corrigés
 
