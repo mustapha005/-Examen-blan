@@ -1,0 +1,22 @@
+# Shared configuration, resolved independently by every Config client.
+eureka:
+  client:
+    registry-fetch-interval-seconds: 5
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+  instance:
+    prefer-ip-address: true
+    lease-renewal-interval-in-seconds: 10
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+security:
+  issuer: ${JWT_ISSUER:http://localhost:8080/realms/sdia}
+  jwk-uri: ${JWT_JWK_URI:http://localhost:8080/realms/sdia/protocol/openid-connect/certs}
+logging:
+  level:
+    org.axonframework: INFO
+    org.apache.kafka: WARN
+
